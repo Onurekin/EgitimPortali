@@ -1,0 +1,178 @@
+﻿@model IEnumerable<EgitimPortali.Models.Course>
+
+@{
+    ViewData["Title"] = "Kurslar";
+    Layout = "_AdminLayout";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold">Kurslar</h2>
+        <p class="text-muted mb-0">
+            Eğitim kurslarını yönetin ve yayınlayın.
+        </p>
+    </div>
+
+    <a asp-action="Create" class="btn btn-primary">
+        + Yeni Kurs
+    </a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<div id="ajaxMessage"></div>
+
+<div id="ajaxToken">
+    @Html.AntiForgeryToken()
+</div>
+
+<div class="card p-4">
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Kurs Adı</th>
+                    <th>Kategori</th>
+                    <th>Fiyat</th>
+                    <th>Ders Sayısı</th>
+                    <th>Yayın Durumu</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Id</td>
+
+                        <td class="fw-semibold">
+                            @item.Title
+                        </td>
+
+                        <td>@item.Category.Name</td>
+
+                        <td>@item.Price.ToString("N2") TL</td>
+
+                        <td>@item.Lessons.Count</td>
+
+                        <td>
+                            <button type="button"
+                                    data-id="@item.Id"
+                                    class="btn btn-sm toggle-publish @(item.IsPublished ? "btn-success" : "btn-secondary")">
+
+                                @(item.IsPublished ? "Yayında" : "Taslak")
+
+                            </button>
+                        </td>
+
+                        <td>
+                            <div class="d-flex gap-2">
+
+                                <a asp-action="Edit"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Düzenle
+                                </a>
+
+                                <form asp-action="Delete"
+                                      asp-route-id="@item.Id"
+                                      method="post"
+                                      onsubmit="return confirm('Bu kurs silinsin mi?');">
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger">
+                                        Sil
+                                    </button>
+
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7"
+                            class="text-center text-muted py-5">
+                            Henüz kurs eklenmedi.
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).on("click", ".toggle-publish", function () {
+
+            var button = $(this);
+            var id = button.data("id");
+
+            var token = $("#ajaxToken input[name='__RequestVerificationToken']").val();
+
+            button.prop("disabled", true);
+
+            $.ajax({
+                url: '@Url.Action("TogglePublish", "Courses")',
+                type: "POST",
+
+                data: {
+                    id: id,
+                    __RequestVerificationToken: token
+                },
+
+                success: function (response) {
+
+                    if (response.success) {
+
+                        button.removeClass("btn-success btn-secondary");
+
+                        if (response.isPublished) {
+                            button.addClass("btn-success");
+                            button.text("Yayında");
+                        } else {
+                            button.addClass("btn-secondary");
+                            button.text("Taslak");
+                        }
+
+                        $("#ajaxMessage").html(
+                            '<div class="alert alert-success">Yayın durumu güncellendi.</div>'
+                        );
+                    }
+                },
+
+                error: function () {
+                    $("#ajaxMessage").html(
+                        '<div class="alert alert-danger">İşlem başarısız oldu.</div>'
+                    );
+                },
+
+                complete: function () {
+                    button.prop("disabled", false);
+                }
+            });
+        });
+    </script>
+}

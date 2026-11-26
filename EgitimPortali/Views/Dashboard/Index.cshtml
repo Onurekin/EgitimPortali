@@ -1,0 +1,89 @@
+﻿@{
+    ViewData["Title"] = "Genel Bakış";
+    Layout = "_AdminLayout";
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Genel Bakış</h2>
+    <p class="text-muted">
+        EduPanel eğitim yönetim sistemine hoş geldiniz.
+    </p>
+</div>
+
+<div class="row g-4 mb-4">
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-4 h-100">
+            <div class="text-primary fw-bold">KATEGORİLER</div>
+            <h1 class="fw-bold mt-3">@ViewBag.CategoryCount</h1>
+            <small class="text-muted">Toplam kategori</small>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-4 h-100">
+            <div class="text-success fw-bold">KURSLAR</div>
+            <h1 class="fw-bold mt-3">@ViewBag.CourseCount</h1>
+            <small class="text-muted">Toplam kurs</small>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-4 h-100">
+            <div class="text-warning fw-bold">DERSLER</div>
+            <h1 class="fw-bold mt-3">@ViewBag.LessonCount</h1>
+            <small class="text-muted">Toplam ders</small>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-4 h-100">
+            <div class="text-info fw-bold">YAYINDA</div>
+            <h1 class="fw-bold mt-3">@ViewBag.PublishedCount</h1>
+            <small class="text-muted">Yayındaki kurslar</small>
+        </div>
+    </div>
+
+</div>
+
+<div class="card p-4 mb-4">
+
+    <h5 class="fw-bold">Hızlı İşlemler</h5>
+
+    <p class="text-muted">
+        Eğitim içeriklerinizi kolayca yönetin.
+    </p>
+
+    <div class="d-flex gap-3 flex-wrap">
+
+        <a asp-controller="Categories"
+           asp-action="Create"
+           class="btn btn-outline-primary">
+            + Yeni Kategori
+        </a>
+
+        <a asp-controller="Courses"
+           asp-action="Create"
+           class="btn btn-primary">
+            + Yeni Kurs
+        </a>
+
+        <a asp-controller="Lessons"
+           asp-action="Create"
+           class="btn btn-outline-success">
+            + Yeni Ders
+        </a>
+
+    </div>
+</div>
+
+<div class="card p-4">
+    <h5 class="fw-bold">Sistem Bilgileri</h5>
+    <hr />
+
+    <p>Uygulama: EduPanel Eğitim Portalı</p>
+    <p>Altyapı: ASP.NET Core MVC - .NET 8</p>
+    <p>Veritabanı: Microsoft SQL Server</p>
+    <p>Mimari: Code-First ve Repository Pattern</p>
+
+</div>

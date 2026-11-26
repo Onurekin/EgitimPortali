@@ -1,0 +1,148 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>@ViewData["Title"] | EduPanel</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <style>
+        body {
+            background: #f1f5f9;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+        }
+
+        .sidebar {
+            width: 240px;
+            min-height: 100vh;
+            background: #0f172a;
+            color: white;
+            position: fixed;
+            padding: 24px 18px;
+        }
+
+        .brand {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .menu-title {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 35px;
+            margin-bottom: 12px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+        }
+
+            .sidebar a:hover {
+                background: #2563eb;
+                color: white;
+            }
+
+        .main-content {
+            margin-left: 240px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: white;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .content-area {
+            padding: 30px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,.05);
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="brand">EduPanel</div>
+
+        <div class="text-secondary small">
+            Eğitim Yönetim Sistemi
+        </div>
+
+        <div class="menu-title">YÖNETİM PANELİ</div>
+
+        <a asp-controller="Dashboard" asp-action="Index">
+            Genel Bakış
+        </a>
+
+        <a asp-controller="Categories" asp-action="Index">
+            Kategoriler
+        </a>
+
+        <a asp-controller="Courses" asp-action="Index">
+            Kurslar
+        </a>
+
+        <a asp-controller="Lessons" asp-action="Index">
+            Dersler
+        </a>
+
+        <hr />
+
+        <form asp-controller="Account"
+              asp-action="Logout"
+              method="post">
+
+            <button type="submit"
+                    class="btn btn-outline-light w-100">
+                Çıkış Yap
+            </button>
+
+        </form>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar d-flex justify-content-between">
+
+            <span class="fw-semibold">
+                Yönetim Merkezi
+            </span>
+
+            <span class="text-primary">
+                Yönetici: @User.Identity?.Name
+            </span>
+
+        </header>
+
+        <div class="content-area">
+            @RenderBody()
+        </div>
+
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

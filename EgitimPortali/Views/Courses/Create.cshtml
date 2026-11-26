@@ -1,0 +1,111 @@
+﻿@model EgitimPortali.ViewModels.CourseViewModel
+
+@{
+    ViewData["Title"] = "Yeni Kurs";
+    Layout = "_AdminLayout";
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Yeni Kurs</h2>
+    <p class="text-muted">
+        Eğitim portalına yeni bir kurs ekleyin.
+    </p>
+</div>
+
+<div class="card p-4" style="max-width: 900px;">
+
+    <form asp-action="Create" method="post">
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="Title"
+                   class="form-label fw-semibold"></label>
+
+            <input asp-for="Title"
+                   class="form-control"
+                   placeholder="Örn. C# Programlamaya Giriş" />
+
+            <span asp-validation-for="Title"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="CategoryId"
+                   class="form-label fw-semibold"></label>
+
+            <select asp-for="CategoryId"
+                    asp-items="Model.Categories"
+                    class="form-select">
+
+                <option value="">Kategori seçiniz</option>
+
+            </select>
+
+            <span asp-validation-for="CategoryId"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description"
+                   class="form-label fw-semibold"></label>
+
+            <textarea asp-for="Description"
+                      class="form-control"
+                      rows="5"
+                      placeholder="Kurs hakkında bilgi veriniz."></textarea>
+
+            <span asp-validation-for="Description"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Price"
+                   class="form-label fw-semibold"></label>
+
+            <div class="input-group">
+                <input asp-for="Price"
+                       type="number"
+                       min="0"
+                       step="0.01"
+                       class="form-control" />
+
+                <span class="input-group-text">TL</span>
+            </div>
+
+            <span asp-validation-for="Price"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="form-check form-switch mb-4">
+
+            <input asp-for="IsPublished"
+                   class="form-check-input" />
+
+            <label asp-for="IsPublished"
+                   class="form-check-label">
+                Kursu yayına al
+            </label>
+
+        </div>
+
+        <div class="d-flex gap-2">
+
+            <button type="submit" class="btn btn-primary">
+                Kursu Kaydet
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                Vazgeç
+            </a>
+
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
