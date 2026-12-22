@@ -2,7 +2,7 @@ using EgitimPortali.Data;
 using EgitimPortali.Models;
 using EgitimPortali.Repositories;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authentication.Cookies;
+using EgitimPortali.Hubs;
 using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,22 +17,42 @@ builder.Services.AddScoped(
     typeof(IRepository<>),
     typeof(Repository<>));
 
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+{
+    options.Password.RequiredLength = 8;
+    options.Password.RequireDigit = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireNonAlphanumeric = true;
+
+    options.User.RequireUniqueEmail = false;
+    options.SignIn.RequireConfirmedAccount = false;
+
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+})
+.AddEntityFrameworkStores<AppDbContext>()
+.AddDefaultTokenProviders();
+builder.Services.AddSignalR();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+    options.ExpireTimeSpan = TimeSpan.FromHours(2);
+    options.SlidingExpiration = true;
+    options.Cookie.Name = "EduPanelIdentity";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+});
+
 builder.Services.AddScoped<IPasswordHasher<Admin>, PasswordHasher<Admin>>();
-
-builder.Services.AddAuthentication(
-    CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(options =>
+builder.Services.Configure<SecurityStampValidatorOptions>(
+    options =>
     {
-        options.LoginPath = "/Account/Login";
-        options.AccessDeniedPath = "/Account/AccessDenied";
-        options.ExpireTimeSpan = TimeSpan.FromHours(2);
-        options.SlidingExpiration = true;
-        options.Cookie.Name = "EgitimPortaliAuth";
-        options.Cookie.HttpOnly = true;
-        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.ValidationInterval = TimeSpan.Zero;
     });
-
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
@@ -54,13 +74,30 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
 using (var scope = app.Services.CreateScope())
 {
-    var repository = scope.ServiceProvider
-        .GetRequiredService<IRepository<Admin>>();
+    var roleManager = scope.ServiceProvider
+        .GetRequiredService<RoleManager<IdentityRole>>();
 
-    var hasher = scope.ServiceProvider
-        .GetRequiredService<IPasswordHasher<Admin>>();
+    foreach (var role in new[] { "Admin", "Student" })
+    {
+        if (!await roleManager.RoleExistsAsync(role))
+        {
+            var result = await roleManager.CreateAsync(
+                new IdentityRole(role));
+
+            if (!result.Succeeded)
+                throw new InvalidOperationException(
+                    string.Join(", ", result.Errors.Select(e => e.Description)));
+        }
+    }
+}
+
+using (var scope = app.Services.CreateScope())
+{
+    var userManager = scope.ServiceProvider
+        .GetRequiredService<UserManager<ApplicationUser>>();
 
     var username = app.Configuration["AdminSeed:Username"];
     var password = app.Configuration["AdminSeed:Password"];
@@ -68,24 +105,31 @@ using (var scope = app.Services.CreateScope())
     if (!string.IsNullOrWhiteSpace(username) &&
         !string.IsNullOrWhiteSpace(password))
     {
-        var existingAdmin = await repository.FindAsync(
-            a => a.Username == username);
+        var existingUser = await userManager.FindByNameAsync(username);
 
-        if (existingAdmin == null)
+        if (existingUser == null)
         {
-            var admin = new Admin
+            var admin = new ApplicationUser
             {
-                Username = username,
-                FullName = app.Configuration["AdminSeed:FullName"],
-                IsActive = true
+                UserName = username,
+                FullName = "Portal Yöneticisi",
+                IsActive = true,
+                EmailConfirmed = false
             };
 
-            admin.PasswordHash =
-                hasher.HashPassword(admin, password);
+            var result = await userManager.CreateAsync(admin, password);
 
-            await repository.AddAsync(admin);
-            await repository.SaveAsync();
+            if (!result.Succeeded)
+                throw new InvalidOperationException(
+                    string.Join(", ", result.Errors.Select(e => e.Description)));
+
+            var roleResult = await userManager.AddToRoleAsync(admin, "Admin");
+
+            if (!roleResult.Succeeded)
+                throw new InvalidOperationException(
+                    string.Join(", ", roleResult.Errors.Select(e => e.Description)));
         }
     }
 }
+app.MapHub<NotificationHub>("/notificationHub");
 app.Run();

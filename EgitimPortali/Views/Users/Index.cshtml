@@ -1,0 +1,150 @@
+﻿@model IEnumerable<EgitimPortali.ViewModels.UserRoleViewModel>
+
+@{
+    ViewData["Title"] = "Kullanıcı Yönetimi";
+    Layout = "_AdminLayout";
+}
+
+<div class="mb-4">
+
+    <h2 class="fw-bold">Kullanıcı Yönetimi</h2>
+
+    <p class="text-muted">
+        Kayıtlı kullanıcıları görüntüleyin ve rollerini yönetin.
+    </p>
+
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="card p-4">
+            <span class="text-muted">Toplam Kullanıcı</span>
+            <h2 class="fw-bold">@Model.Count()</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-4">
+            <span class="text-primary">Yöneticiler</span>
+            <h2 class="fw-bold">
+                @Model.Count(u => u.Role == "Admin")
+            </h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-4">
+            <span class="text-success">Öğrenciler</span>
+            <h2 class="fw-bold">
+                @Model.Count(u => u.Role == "Student")
+            </h2>
+        </div>
+    </div>
+
+</div>
+
+<div class="card p-4">
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>Kullanıcı Adı</th>
+                    <th>E-posta</th>
+                    <th>Kayıt Tarihi</th>
+                    <th>Rol</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@item.FullName</td>
+                        <td>@item.Username</td>
+                        <td>@(item.Email ?? "-")</td>
+
+                        <td>
+                            @item.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")
+                        </td>
+
+                        <td>
+                            <span class="badge @(item.Role == "Admin"
+                                                                  ? "bg-primary"
+                                                                  : "bg-success")">
+
+                            @item.Role
+
+                            </span>
+                        </td>
+
+                        <td>
+
+                        @if (item.IsCurrentUser)
+                            {
+                                <span class="text-muted small">
+                                    Mevcut hesabınız
+                                </span>
+                            }
+                            else
+                            {
+                                <form asp-action="ChangeRole"
+                                      method="post"
+                                      class="d-flex gap-2"
+                                      onsubmit="return confirm('Kullanıcı rolü değiştirilsin mi?');">
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@item.Id" />
+
+                                    <select name="role"
+                                            class="form-select form-select-sm">
+
+                                        <option value="Student"
+                                                selected="@(item.Role == "Student")">
+                                            Öğrenci
+                                        </option>
+
+                                        <option value="Admin"
+                                                selected="@(item.Role == "Admin")">
+                                            Yönetici
+                                        </option>
+
+                                    </select>
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-primary">
+                                        Kaydet
+                                    </button>
+
+                                </form>
+                            }
+
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+        </table>
+    </div>
+</div>

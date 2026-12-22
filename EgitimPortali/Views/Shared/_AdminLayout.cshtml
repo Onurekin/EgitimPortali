@@ -102,7 +102,9 @@
         <a asp-controller="Lessons" asp-action="Index">
             Dersler
         </a>
-
+        <a asp-controller="Users" asp-action="Index">
+            Kullanıcı Yönetimi
+        </a>
         <hr />
 
         <form asp-controller="Account"
@@ -133,6 +135,17 @@
         </header>
 
         <div class="content-area">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="badge bg-secondary" id="signalrStatus">
+                    Bağlanıyor...
+                </span>
+                <small class="text-muted">Canlı bildirim sistemi</small>
+            </div>
+
+            <div id="liveNotification"
+                 class="alert alert-success d-none"
+                 role="status">
+            </div>
             @RenderBody()
         </div>
 
@@ -143,6 +156,49 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/lib/signalr/dist/browser/signalr.min.js"></script>
 
+    <script>
+        const status = document.getElementById("signalrStatus");
+
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/notificationHub")
+            .withAutomaticReconnect()
+            .build();
+
+        function setStatus(message, color) {
+            status.textContent = message;
+            status.className = "badge bg-" + color;
+        }
+
+        connection.on("NewStudent", function (message) {
+            const notification =
+                document.getElementById("liveNotification");
+
+            notification.textContent = message;
+            notification.classList.remove("d-none");
+        });
+
+        connection.onreconnecting(function () {
+            setStatus("Yeniden bağlanıyor", "warning");
+        });
+
+        connection.onreconnected(function () {
+            setStatus("Canlı bağlantı aktif", "success");
+        });
+
+        connection.onclose(function () {
+            setStatus("Bağlantı kesildi", "danger");
+        });
+
+        connection.start()
+            .then(function () {
+                setStatus("Canlı bağlantı aktif", "success");
+            })
+            .catch(function (error) {
+                setStatus("Bağlantı başarısız", "danger");
+                console.error(error);
+            });
+    </script>
 </body>
 </html>

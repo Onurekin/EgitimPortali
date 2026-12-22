@@ -169,8 +169,18 @@ namespace EgitimPortali.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            _repository.Delete(course);
-            await _repository.SaveAsync();
+            try
+            {
+                _repository.Delete(course);
+                await _repository.SaveAsync();
+            }
+            catch (DbUpdateException)
+            {
+                TempData["Error"] =
+                    "Kurs silinemedi. Bu kursa bağlı öğrenci kayıtları olabilir.";
+
+                return RedirectToAction(nameof(Index));
+            }
 
             TempData["Success"] = "Kurs silindi.";
 

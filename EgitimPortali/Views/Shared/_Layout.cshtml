@@ -1,49 +1,165 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - EgitimPortali</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/EgitimPortali.styles.css" asp-append-version="true" />
-</head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">EgitimPortali</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] | EduPanel</title>
 
-    <footer class="border-top footer text-muted">
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+        }
+
+        .navbar-brand {
+            color: #2563eb !important;
+            font-weight: 800;
+            font-size: 28px;
+        }
+
+        .navbar {
+            background: white;
+            padding: 18px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            color: #334155;
+        }
+
+        .btn {
+            border-radius: 8px;
+        }
+
+        .card {
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+        }
+
+        footer {
+            background: #0f172a;
+            color: #cbd5e1;
+            padding: 40px 0;
+            margin-top: 60px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg">
+
         <div class="container">
-            &copy; 2026 - EgitimPortali - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+
+            <a class="navbar-brand"
+               asp-controller="Home"
+               asp-action="Index">
+                EduPanel
+            </a>
+
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainMenu">
+                Menü
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainMenu">
+
+                <ul class="navbar-nav me-auto ms-lg-4">
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           asp-controller="Home"
+                           asp-action="Index">
+                            Ana Sayfa
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="/#kurslar">
+                            Kurslar
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="d-flex gap-3 align-items-center flex-wrap">
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <span class="fw-semibold">
+                            @User.Identity.Name
+                        </span>
+                        @if (User.IsInRole("Student"))
+                        {
+                            <a asp-controller="Learning"
+                               asp-action="Index"
+                               class="btn btn-primary">
+                                Eğitimlerim
+                            </a>
+                        }
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-controller="Dashboard"
+                               asp-action="Index"
+                               class="btn btn-primary">
+                                Yönetici Paneli
+                            </a>
+                        }
+
+                        <form asp-controller="Account"
+                              asp-action="Logout"
+                              method="post">
+
+                            <button class="btn btn-outline-danger"
+                                    type="submit">
+                                Çıkış Yap
+                            </button>
+
+                        </form>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account"
+                           asp-action="Login"
+                           class="btn btn-outline-primary">
+                            Giriş Yap
+                        </a>
+
+                        <a asp-controller="Account"
+                           asp-action="Register"
+                           class="btn btn-primary">
+                            Üye Ol
+                        </a>
+                    }
+
+                </div>
+
+            </div>
+        </div>
+    </nav>
+
+    <main style="min-height: 65vh;">
+        @RenderBody()
+    </main>
+
+    <footer>
+        <div class="container">
+            <h4 class="fw-bold text-white">EduPanel</h4>
+            <p>Eğitim ve kişisel gelişim portalı.</p>
+            <hr />
+            <small>© 2026 EduPanel | Eğitim Portalı</small>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
+
 </body>
 </html>

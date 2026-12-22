@@ -1,0 +1,84 @@
+﻿@model EgitimPortali.Models.Course
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="container py-5">
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary mb-4">
+        ← Eğitimlerime Dön
+    </a>
+
+    <div class="p-4 p-lg-5 text-white rounded-4 mb-4"
+         style="background: linear-gradient(135deg, #0f172a, #2563eb);">
+
+        <p class="text-white-50">@Model.Category.Name</p>
+
+        <h1 class="fw-bold">@Model.Title</h1>
+
+        <p class="mb-0">@Model.Lessons.Count ders</p>
+
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-4">
+
+            <div class="card p-4">
+
+                <h5 class="fw-bold">Kurs İçeriği</h5>
+                <hr />
+
+                @foreach (var lesson in Model.Lessons
+                                .OrderBy(l => l.DisplayOrder))
+                {
+                    <a href="#lesson-@lesson.Id"
+                       class="btn btn-outline-primary
+                                  text-start mb-2">
+
+                        @lesson.DisplayOrder. @lesson.Title
+
+                    </a>
+                }
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-8">
+
+            @foreach (var lesson in Model.Lessons
+                        .OrderBy(l => l.DisplayOrder))
+            {
+                <article id="lesson-@lesson.Id"
+                         class="card p-4 p-lg-5 mb-4">
+
+                    <span class="text-primary fw-bold mb-2">
+                        DERS @lesson.DisplayOrder
+                    </span>
+
+                    <h3 class="fw-bold">@lesson.Title</h3>
+
+                    <hr />
+
+                    <div style="white-space: pre-wrap;
+                                    line-height: 1.9;
+                                    overflow-wrap: anywhere;">
+                        @lesson.Content
+                    </div>
+
+                </article>
+            }
+
+            @if (!Model.Lessons.Any())
+            {
+                <div class="alert alert-info">
+                    Bu kursa henüz ders içeriği eklenmemiş.
+                </div>
+            }
+
+        </div>
+    </div>
+</div>

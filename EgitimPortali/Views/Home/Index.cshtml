@@ -1,8 +1,222 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model IEnumerable<EgitimPortali.Models.Course>
+
+@{
+    ViewData["Title"] = "Ana Sayfa";
+
+    var categories = ViewBag.Categories
+        as IEnumerable<EgitimPortali.Models.Category>
+        ?? Enumerable.Empty<EgitimPortali.Models.Category>();
+
+    int? selectedCategory = ViewBag.CategoryId;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<style>
+    .hero {
+        background: linear-gradient(120deg, #0f172a, #1d4ed8);
+        color: white;
+        padding: 85px 0;
+    }
+
+        .hero h1 {
+            font-size: clamp(36px, 5vw, 58px);
+            font-weight: 800;
+            letter-spacing: -1.5px;
+        }
+
+        .hero p {
+            color: #dbeafe;
+            max-width: 570px;
+            font-size: 18px;
+            line-height: 1.8;
+        }
+
+    .course-card {
+        background: white;
+        overflow: hidden;
+        transition: transform .2s, box-shadow .2s;
+    }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(15,23,42,.09);
+        }
+
+    .course-cover {
+        min-height: 170px;
+        background: linear-gradient(135deg, #1e3a8a, #2563eb);
+        color: white;
+        padding: 25px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+    }
+
+    .course-price {
+        font-size: 23px;
+        font-weight: 800;
+        color: #2563eb;
+    }
+
+    .filter-panel {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 22px;
+    }
+</style>
+
+<section class="hero">
+
+    <div class="container">
+        <div class="row align-items-center g-4">
+
+            <div class="col-lg-8">
+
+                <h1 class="mb-4">
+                    Geleceğini öğrenerek şekillendir.
+                </h1>
+
+                <p class="mb-4">
+                    Yeni beceriler kazan, eğitimlere katıl
+                    ve kariyerine bir adım önde başla.
+                </p>
+
+                <a href="#kurslar"
+                   class="btn btn-light btn-lg px-4 me-2">
+                    Kursları Keşfet
+                </a>
+
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a asp-controller="Account"
+                       asp-action="Register"
+                       class="btn btn-outline-light btn-lg px-4">
+                        Ücretsiz Üye Ol
+                    </a>
+                }
+
+            </div>
+
+        </div>
+    </div>
+
+</section>
+
+<section id="kurslar" class="container py-5">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Eğitimlerimizi Keşfet</h2>
+        <p class="text-muted">
+            İlgi alanına uygun eğitimlere göz at.
+        </p>
+    </div>
+
+    <form method="get"
+          asp-controller="Home"
+          asp-action="Index"
+          class="filter-panel mb-4">
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <label class="form-label">Kurs Ara</label>
+
+                <input type="text"
+                       name="search"
+                       value="@ViewBag.Search"
+                       class="form-control"
+                       placeholder="Örn. C# Programlama" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Kategori</label>
+
+                <select name="categoryId" class="form-select">
+                    <option value="">Tüm Kategoriler</option>
+
+                    @foreach (var category in categories)
+                    {
+                        <option value="@category.Id"
+                                selected="@(selectedCategory == category.Id)">
+                            @category.Name
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-primary w-100"
+                        type="submit">
+                    Ara
+                </button>
+            </div>
+
+        </div>
+
+    </form>
+
+    <div class="row g-4">
+
+        @foreach (var course in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+
+                <div class="card course-card h-100">
+
+                    <div class="course-cover">
+
+                        <small class="text-white-50">
+                            @course.Category.Name
+                        </small>
+
+                        <h3 class="fw-bold mt-2">
+                            @course.Title
+                        </h3>
+
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <p class="text-muted">
+                            @course.Description
+                        </p>
+
+                        <div class="mb-3 text-muted small">
+                            @course.Lessons.Count ders
+                        </div>
+
+                        <div class="d-flex justify-content-between
+                                        align-items-center gap-2">
+
+                            <span class="course-price">
+                                @(course.Price == 0
+                                                            ? "Ücretsiz"
+                                                            : course.Price.ToString("N2") + " TL")
+                        </span>
+
+                            <a asp-controller="Home"
+                               asp-action="Details"
+                               asp-route-id="@course.Id"
+                               class="btn btn-primary">
+                                Kursu İncele
+                            </a>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+                }
+
+        @if (!Model.Any())
+        {
+            <div class="col-12">
+                <div class="alert alert-light border text-center py-5">
+                    Aramana uygun yayında kurs bulunamadı.
+                </div>
+            </div>
+        }
+
+    </div>
+
+</section>
